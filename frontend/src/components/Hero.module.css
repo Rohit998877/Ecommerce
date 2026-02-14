@@ -1,0 +1,39 @@
+.hero {
+  padding: 60px 20px;
+  text-align: center;
+  background: linear-gradient(to right, #ff6a00, #ff9a00);
+  color: white;
+}
+
+.hero h1 {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.hero p {
+  opacity: 0.9;
+}
+
+.searchBox {
+  margin-top: 25px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.searchBox input {
+  padding: 12px;
+  width: 260px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+}
+
+.searchBox button {
+  padding: 12px 18px;
+  border-radius: 6px;
+  border: none;
+  background: #111;
+  color: white;
+  cursor: pointer;
+}

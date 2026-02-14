@@ -1,0 +1,90 @@
+.page {
+  max-width: 600px;
+  margin: auto;
+  padding: 30px;
+}
+
+/* ===== STEP BAR ===== */
+.steps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.steps span {
+  flex: 1;
+  text-align: center;
+  padding-bottom: 8px;
+  font-weight: 600;
+  color: #aaa;
+  border-bottom: 3px solid #ddd;
+}
+
+.steps .active {
+  color: #3c3bb3;
+  border-bottom: 3px solid #3c3bb3;
+}
+
+/* ===== CARD ===== */
+.card {
+  background: #f5f6f8;
+  padding: 24px;
+  border-radius: 16px;
+}
+
+.card h2 {
+  margin-bottom: 16px;
+}
+
+.card input,
+.card textarea {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+.card button {
+  width: 100%;
+  padding: 12px;
+  background: #3c3bb3;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* ===== PAYMENT ===== */
+.paymentOption {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.total {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+
+/* ===== DONE ===== */
+.success {
+  text-align: center;
+  padding: 40px;
+}
+
+.success h2 {
+  color: green;
+}
+
+.doneBtn {
+  margin-top: 20px;
+  padding: 12px 20px;
+  background: #3c3bb3;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}

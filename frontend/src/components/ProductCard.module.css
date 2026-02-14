@@ -1,0 +1,89 @@
+/* ================= GRID ================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  /* 5 cards per row */
+  gap: 20px;
+  padding: 24px;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ================= CARD ================= */
+.card {
+  background: #bfc3c6;
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ================= IMAGE ================= */
+.imageWrapper {
+  background: #9ea3a6;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.image {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* ================= CONTENT ================= */
+.content {
+  padding: 10px 4px;
+  flex-grow: 1;
+}
+
+.brand {
+  font-size: 11px;
+  color: #2d2d2d;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #111;
+}
+
+.price {
+  font-size: 14px;
+  font-weight: 700;
+  color: #2b2be2;
+  /* blue price */
+}
+
+/* ================= BUTTON ================= */
+.cartBtn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+  background: #3c3bb3;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.cartBtn:hover {
+  background: #2f2fa0;
+}
