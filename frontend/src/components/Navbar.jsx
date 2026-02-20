@@ -1,42 +1,46 @@
-import { FaShoppingCart, FaUserCircle, FaCommentDots } from "react-icons/fa";
+// src/components/Navbar.jsx
 import { useNavigate } from "react-router-dom";
 import styles from "./Navbar.module.css";
 
-const Navbar = ({ user, openAuth, logout, cartCount }) => {
+const Navbar = ({ onCategoryChange, cartCount, user, logout }) => {
   const navigate = useNavigate();
+
+  const handleCategory = (category) => {
+    navigate("/");
+    if (onCategoryChange) {
+      onCategoryChange(category);
+    }
+  };
 
   return (
     <nav className={styles.navbar}>
-      {/* LOGO */}
       <div className={styles.logo} onClick={() => navigate("/")}>
-        🛍️ MyStore
+        CLOTHING STORE
       </div>
 
-      {/* RIGHT */}
+      <ul className={styles.navLinks}>
+        <li onClick={() => handleCategory("all")}>Home</li>
+        <li onClick={() => handleCategory("jeans")}>Jeans</li>
+        <li onClick={() => handleCategory("t-shirt")}>T-Shirt</li>
+        <li onClick={() => handleCategory("shirt")}>Shirt</li>
+        <li onClick={() => navigate("/feedback")}>Feedback</li>
+        <li onClick={() => navigate("/orders")}>History</li>
+      </ul>
+
       <div className={styles.right}>
-        {/* FEEDBACK */}
-        <button
-          className={styles.feedbackBtn}
-          onClick={() => navigate("/feedback")}
-        >
-          <FaCommentDots /> Feedback
+        <button className={styles.cartBtn} onClick={() => navigate("/cart")}>
+          🛒 {cartCount}
         </button>
 
-        {/* CART */}
-        <div className={styles.cart} onClick={() => navigate("/cart")}>
-          <FaShoppingCart />
-          {cartCount > 0 && <span className={styles.badge}>{cartCount}</span>}
-        </div>
-
-        {/* AUTH */}
         {user ? (
-          <div className={styles.profile}>
-            <FaUserCircle />
-            <span>{user.email}</span>
-            <button onClick={logout}>Logout</button>
-          </div>
+          <button className={styles.logoutBtn} onClick={logout}>
+            Logout
+          </button>
         ) : (
-          <button className={styles.signInBtn} onClick={openAuth}>
+          <button
+            className={styles.loginBtn}
+            onClick={() => navigate("/login")}
+          >
             Sign In
           </button>
         )}

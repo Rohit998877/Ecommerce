@@ -1,114 +1,189 @@
+// src/App.jsx
 import { useEffect, useState } from "react";
 import { Routes, Route, useNavigate } from "react-router-dom";
-
+import { onAuthStateChanged, signOut } from "firebase/auth";
+import { auth } from "./firebase";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "./firebase";
+import FeedbackPage from "./components/Feedback.Page";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import Footer from "./components/Footer";
 import ProductCard from "./components/ProductCard";
 import CartPage from "./components/CartPage";
 import CheckoutPage from "./components/CheckoutPage";
-import AuthModal from "./components/AuthModal";
-import OrderSuccess from "./components/OrderSuccess";
-import Feedback from "./components/Feedback";
-
-import productsData from "./data/productData";
-import { onAuthStateChanged, signOut } from "firebase/auth";
-import { auth } from "./firebase";
-
-import productStyles from "./components/ProductCard.module.css";
+import PaymentPage from "./components/PaymentPage";
+import Footer from "./components/Footer";
+import OrderHistory from "./components/OrderHistory";
+import LoginPage from "./components/LoginPage";
+import "./App.css";
 
 function App() {
   const navigate = useNavigate();
+  /* ================= SEARCH ================= */
+  const handleSearch = (query) => {
+    if (!query || !query.trim()) {
+      // 🔥 If empty, show all products
+      setProducts(allProducts);
+      return;
+    }
 
-  /* ===== STATE ===== */
-  const [products, setProducts] = useState(productsData);
+    const filtered = allProducts.filter((item) =>
+      (
+        item.title?.toLowerCase() +
+        " " +
+        item.name?.toLowerCase() +
+        " " +
+        item.brand?.toLowerCase() +
+        " " +
+        item.caption?.toLowerCase()
+      ).includes(query.toLowerCase()),
+    );
+
+    setProducts(filtered);
+  };
+  /* ================= STATE ================= */
+  const [products, setProducts] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
   const [cart, setCart] = useState([]);
   const [user, setUser] = useState(null);
 
-  const [showAuth, setShowAuth] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-
-  /* ===== AUTH ===== */
+  /* ================= AUTH ================= */
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, setUser);
     return () => unsub();
   }, []);
 
-  /* ===== SEARCH ===== */
-  const handleSearch = (query) => {
-    if (!query.trim()) {
-      setProducts(productsData);
+  const logout = async () => {
+    await signOut(auth);
+  };
+
+  /* ================= FETCH PRODUCTS FROM FIREBASE ================= */
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const snapshot = await getDocs(collection(db, "products"));
+        const productList = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+
+        setProducts(productList);
+        setAllProducts(productList);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
+  /* ================= CATEGORY FILTER ================= */
+  const handleCategoryChange = (category) => {
+    navigate("/");
+
+    if (category === "all") {
+      setProducts(allProducts);
       return;
     }
 
-    setProducts(
-      productsData.filter(
-        (p) =>
-          p.title.toLowerCase().includes(query.toLowerCase()) ||
-          p.brand.toLowerCase().includes(query.toLowerCase()),
+    const filtered = allProducts.filter(
+      (item) =>
+        item.category &&
+        item.category.toLowerCase().trim() === category.toLowerCase().trim(),
+    );
+
+    setProducts(filtered);
+  };
+
+  /* ================= ADD TO CART ================= */
+  const addToCart = (product, size) => {
+    if (!size) {
+      alert("Please select size");
+      return;
+    }
+
+    const exists = cart.find(
+      (item) => item.id === product.id && item.size === size,
+    );
+
+    if (exists) {
+      setCart(
+        cart.map((item) =>
+          item.id === product.id && item.size === size
+            ? { ...item, qty: item.qty + 1 }
+            : item,
+        ),
+      );
+    } else {
+      setCart([...cart, { ...product, size, qty: 1 }]);
+    }
+  };
+
+  const increaseQty = (id, size) => {
+    setCart(
+      cart.map((item) =>
+        item.id === id && item.size === size
+          ? { ...item, qty: item.qty + 1 }
+          : item,
       ),
     );
   };
 
-  /* ===== CART LOGIC ===== */
-  const addToCart = (product) => {
-    const exists = cart.find((i) => i.id === product.id);
-
-    setCart(
-      exists
-        ? cart.map((i) => (i.id === product.id ? { ...i, qty: i.qty + 1 } : i))
-        : [...cart, { ...product, qty: 1 }],
-    );
-  };
-
-  const increaseQty = (id) => {
-    setCart(cart.map((i) => (i.id === id ? { ...i, qty: i.qty + 1 } : i)));
-  };
-
-  const decreaseQty = (id) => {
+  const decreaseQty = (id, size) => {
     setCart(
       cart
-        .map((i) => (i.id === id ? { ...i, qty: i.qty - 1 } : i))
-        .filter((i) => i.qty > 0),
+        .map((item) =>
+          item.id === id && item.size === size
+            ? { ...item, qty: item.qty - 1 }
+            : item,
+        )
+        .filter((item) => item.qty > 0),
     );
   };
 
-  const removeFromCart = (id) => {
-    setCart(cart.filter((i) => i.id !== id));
+  const removeFromCart = (id, size) => {
+    setCart(cart.filter((item) => !(item.id === id && item.size === size)));
+  };
+
+  /* ================= CLEAR CART (used after successful payment) ================= */
+  const clearCart = () => {
+    setCart([]);
   };
 
   return (
     <>
-      {/* NAVBAR */}
       <Navbar
+        onCategoryChange={handleCategoryChange}
+        onSearch={handleSearch} // 🔥 ADD THIS
+        cartCount={cart.reduce((sum, i) => sum + i.qty, 0)}
         user={user}
-        openAuth={() => setShowAuth(true)}
-        logout={() => signOut(auth)}
-        cartCount={cart.reduce((s, i) => s + i.qty, 0)}
+        logout={logout}
       />
-
-      {/* ROUTES (ONLY ROUTES HERE) */}
       <Routes>
-        {/* HOME */}
+        <Route path="/feedback" element={<FeedbackPage />} />
         <Route
           path="/"
           element={
             <>
               <Hero onSearch={handleSearch} />
-              <div className={productStyles.grid}>
-                {products.map((product, index) => (
-                  <ProductCard
-                    key={`${product.id}-${index}`}
-                    product={product}
-                    onAdd={addToCart}
-                  />
-                ))}
+              <div className="productsGrid">
+                {products.length === 0 ? (
+                  <h2 style={{ padding: "40px" }}>No products found</h2>
+                ) : (
+                  products.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      addToCart={addToCart}
+                    />
+                  ))
+                )}
               </div>
             </>
           }
         />
+        <Route path="/orders" element={<OrderHistory />} />
 
-        {/* CART */}
         <Route
           path="/cart"
           element={
@@ -122,31 +197,20 @@ function App() {
           }
         />
 
-        {/* CHECKOUT */}
+        <Route path="/checkout" element={<CheckoutPage cart={cart} />} />
+
         <Route
-          path="/checkout"
+          path="/payment"
           element={
-            <CheckoutPage
-              cart={cart}
-              onFinish={() => {
-                setCart([]);
-                setShowSuccess(true);
-                navigate("/");
-              }}
+            <PaymentPage
+              clearCart={clearCart} // ✅ pass clearer
             />
           }
         />
-
-        {/* FEEDBACK */}
-        <Route path="/feedback" element={<Feedback />} />
+        <Route path="/login" element={<LoginPage></LoginPage>}/>
       </Routes>
 
-      {/* MODALS (OUTSIDE ROUTES) */}
-      {showAuth && <AuthModal close={() => setShowAuth(false)} />}
-
-      {showSuccess && <OrderSuccess close={() => setShowSuccess(false)} />}
-        <Footer />
-
+      <Footer />
     </>
   );
 }

@@ -36,9 +36,11 @@ const AuthModal = ({ close }) => {
 
     setLoading(true);
     try {
-      isSignup
-        ? await createUserWithEmailAndPassword(auth, email, password)
-        : await signInWithEmailAndPassword(auth, email, password);
+      if (isSignup) {
+        await createUserWithEmailAndPassword(auth, email, password);
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
       close();
     } catch (e) {
       alert(e.message);
@@ -48,21 +50,19 @@ const AuthModal = ({ close }) => {
 
   return (
     <div className={styles.overlay} onClick={close}>
-      <div
-        className={styles.modal}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <h2>{isSignup ? "Create Account" : "Welcome Back"}</h2>
+
         <p className={styles.sub}>
           {isSignup
             ? "Create your account to continue"
             : "Sign in to your account"}
         </p>
 
-        {/* GOOGLE */}
         <button
           className={styles.googleBtn}
           onClick={googleLogin}
+          disabled={loading}
         >
           Continue with Google
         </button>
@@ -92,17 +92,10 @@ const AuthModal = ({ close }) => {
           onClick={handleSubmit}
           disabled={loading}
         >
-          {loading
-            ? "Please wait..."
-            : isSignup
-            ? "Sign Up"
-            : "Sign In"}
+          {loading ? "Please wait..." : isSignup ? "Sign Up" : "Sign In"}
         </button>
 
-        <p
-          className={styles.switch}
-          onClick={() => setIsSignup(!isSignup)}
-        >
+        <p className={styles.switch} onClick={() => setIsSignup(!isSignup)}>
           {isSignup
             ? "Already have an account? Sign In"
             : "New user? Create account"}

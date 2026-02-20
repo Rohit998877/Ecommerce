@@ -1,44 +1,91 @@
-import { useContext } from "react";
-import { CartContext } from "../context/CartContext";
+// src/components/CartPage.jsx
+import "./CartPage.css";
 
-const Cart = () => {
-  const { cart } = useContext(CartContext);
+const CartPage = ({
+  cart,
+  increaseQty,
+  decreaseQty,
+  removeFromCart,
+  goCheckout,
+}) => {
+  const total = cart.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0
+  );
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>My Cart</h2>
-      {cart.map((c, i) => (
-<div className="productCard">
-  {/* IMAGE */}
-  <div className="imageWrapper">
-    <img
-      src={product.image}
-      alt={product.title}
-      onError={(e) => {
-        e.target.onerror = null;
-        e.target.src = "/no-image.png";
-      }}
-      className="productImage"
-    />
-  </div>
+    <div className="cartContainer">
+      <h2>Your Cart</h2>
 
-  {/* BRAND */}
-  <p className="brand">{product.brand}</p>
+      {cart.length === 0 ? (
+        <p className="empty">Cart is empty</p>
+      ) : (
+        <>
+          {cart.map((item) => (
+            <div
+              key={`${item.id}-${item.size}`}   // 🔥 stable key
+              className="cartItem"
+            >
+              <img
+                src={item.image || "https://via.placeholder.com/120"}
+                alt={item.title}
+              />
 
-  {/* NAME */}
-  <h3 className="title" title={product.title}>
-    {product.title}
-  </h3>
+              <div className="cartInfo">
+                <h4>{item.title}</h4>
+                <p>Size: {item.size}</p>
+                <p>₹{item.price}</p>
 
-  {/* PRICE */}
-  <p className="price">₹{product.price}</p>
+                {/* ✅ QUANTITY CONTROLS */}
+                <div className="qtyBox">
+                  <button
+                    onClick={() =>
+                      item.qty > 1
+                        ? decreaseQty(item.id, item.size)
+                        : null
+                    }
+                  >
+                    −
+                  </button>
 
-  {/* BUTTON */}
-  <button className="addBtn">Add to Cart</button>
-</div>
-      ))}
+                  <span>{item.qty}</span>
+
+                  <button
+                    onClick={() =>
+                      increaseQty(item.id, item.size)
+                    }
+                  >
+                    +
+                  </button>
+                </div>
+
+                {/* ✅ REMOVE BUTTON */}
+                <button
+                  className="removeBtn"
+                  onClick={() =>
+                    removeFromCart(item.id, item.size)
+                  }
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+
+          {/* TOTAL + CHECKOUT */}
+          <div className="checkoutBox">
+            <h3>Total: ₹{total}</h3>
+            <button
+              className="checkoutBtn"
+              onClick={goCheckout}
+            >
+              Process to Checkout
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 };
 
-export default Cart;
+export default CartPage;
