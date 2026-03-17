@@ -50,7 +50,7 @@ const CartPage = ({
           <div className={styles.total}>Total: ₹{total}</div>
 
           <button className={styles.checkoutBtn} onClick={goCheckout}>
-            Proceed to Checkout
+            Proceed to Payment
           </button>
         </>
       )}

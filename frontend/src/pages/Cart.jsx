@@ -75,7 +75,7 @@ const CartPage = ({
               className="checkoutBtn"
               onClick={goCheckout}
             >
-              Process to Checkout
+              Process to Payment
             </button>
           </div>
         </>
