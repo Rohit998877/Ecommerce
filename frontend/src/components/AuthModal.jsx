@@ -1,105 +1,99 @@
+// src/components/AuthModal.jsx
 import { useState } from "react";
 import {
-  GoogleAuthProvider,
-  signInWithPopup,
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signInWithPopup,
 } from "firebase/auth";
-import { auth } from "../firebase";
+import { auth, googleProvider } from "../firebase";
 import styles from "./AuthModal.module.css";
 
-const provider = new GoogleAuthProvider();
-
 const AuthModal = ({ close }) => {
-  const [isSignup, setIsSignup] = useState(false);
+  const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const googleLogin = async () => {
-    if (loading) return;
-    setLoading(true);
+  /* LOGIN */
+  const handleLogin = async (e) => {
+    e.preventDefault();
     try {
-      await signInWithPopup(auth, provider);
+      await signInWithEmailAndPassword(auth, email, password);
+      alert("Login Successful!");
       close();
-    } catch (e) {
-      alert(e.message);
+    } catch (error) {
+      alert(error.message);
     }
-    setLoading(false);
   };
 
-  const handleSubmit = async () => {
-    if (!email || !password) {
-      alert("Fill all fields");
-      return;
-    }
-
-    setLoading(true);
+  /* SIGNUP */
+  const handleSignup = async (e) => {
+    e.preventDefault();
     try {
-      if (isSignup) {
-        await createUserWithEmailAndPassword(auth, email, password);
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-      }
+      await createUserWithEmailAndPassword(auth, email, password);
+      alert("Account Created Successfully!");
       close();
-    } catch (e) {
-      alert(e.message);
+    } catch (error) {
+      alert(error.message);
     }
-    setLoading(false);
+  };
+
+  /* GOOGLE LOGIN */
+  const handleGoogleLogin = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+      alert("Google Login Successful!");
+      close();
+    } catch (error) {
+      alert("Google login failed");
+    }
   };
 
   return (
-    <div className={styles.overlay} onClick={close}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-        <h2>{isSignup ? "Create Account" : "Welcome Back"}</h2>
+    <div className={styles.overlay}>
+      <div className={styles.card}>
+        <h2>{isLogin ? "Sign In" : "Sign Up"}</h2>
 
-        <p className={styles.sub}>
-          {isSignup
-            ? "Create your account to continue"
-            : "Sign in to your account"}
-        </p>
+        <form onSubmit={isLogin ? handleLogin : handleSignup}>
+          <input
+            type="email"
+            placeholder="Enter Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+
+          <input
+            type="password"
+            placeholder="Enter Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+
+          <button type="submit" className={styles.mainBtn}>
+            {isLogin ? "Login" : "Create Account"}
+          </button>
+        </form>
+
+        <div className={styles.divider}>OR</div>
 
         <button
           className={styles.googleBtn}
-          onClick={googleLogin}
-          disabled={loading}
+          onClick={handleGoogleLogin}
         >
           Continue with Google
         </button>
 
-        <div className={styles.divider}>
-          <span>OR</span>
-        </div>
-
-        <input
-          className={styles.input}
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-
-        <input
-          className={styles.input}
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-
-        <button
-          className={styles.submitBtn}
-          onClick={handleSubmit}
-          disabled={loading}
+        <p
+          className={styles.toggle}
+          onClick={() => setIsLogin(!isLogin)}
         >
-          {loading ? "Please wait..." : isSignup ? "Sign Up" : "Sign In"}
-        </button>
-
-        <p className={styles.switch} onClick={() => setIsSignup(!isSignup)}>
-          {isSignup
-            ? "Already have an account? Sign In"
-            : "New user? Create account"}
+          {isLogin
+            ? "Don't have an account? Sign Up"
+            : "Already have an account? Sign In"}
         </p>
+
+        <button className={styles.closeBtn} onClick={close}>
+          Close
+        </button>
       </div>
     </div>
   );

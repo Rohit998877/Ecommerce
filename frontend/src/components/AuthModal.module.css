@@ -1,132 +1,60 @@
-/* ===== OVERLAY ===== */
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   z-index: 1000;
 }
 
-/* ===== MODAL CARD ===== */
-.modal {
-  background: #ffffff;
-  width: 100%;
-  max-width: 380px;
-  padding: 28px;
-  border-radius: 16px;
-  text-align: center;
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-  from {
-    transform: translateY(10px);
-    opacity: 0;
-  }
-
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-.modal h2 {
-  margin-bottom: 4px;
-}
-
-.sub {
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 20px;
-}
-
-/* ===== GOOGLE BUTTON ===== */
-.googleBtn {
-  width: 100%;
-  padding: 12px;
-  border-radius: 10px;
-  border: 1px solid #ddd;
-  background: #fff;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-.googleBtn:hover {
-  background: #f5f5f5;
-}
-
-/* ===== DIVIDER ===== */
-.divider {
-  margin: 18px 0;
-  position: relative;
-  font-size: 12px;
-  color: #888;
-}
-
-.divider span {
+.card {
   background: white;
-  padding: 0 10px;
-  position: relative;
-  z-index: 1;
-}
-
-.divider::before {
-  content: "";
-  position: absolute;
-  inset: 50% 0 auto 0;
-  height: 1px;
-  background: #ddd;
-}
-
-/* ===== INPUTS ===== */
-.input {
+  padding: 30px;
+  border-radius: 14px;
   width: 100%;
-  padding: 11px;
-  margin-bottom: 12px;
-  border-radius: 8px;
-  border: 1px solid #ccc;
-  font-size: 14px;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
 }
 
-.input:focus {
-  outline: none;
-  border-color: #3c3bb3;
-}
-
-/* ===== SUBMIT ===== */
-.submitBtn {
-  width: 100%;
+input {
   padding: 12px;
-  background: #3c3bb3;
+  border-radius: 8px;
+  border: 1px solid #ddd;
+}
+
+.mainBtn {
+  background: #4f46e5;
   color: white;
+  padding: 10px;
+  border-radius: 8px;
   border: none;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 600;
+}
+
+.googleBtn {
+  background: white;
+  border: 1px solid #ccc;
+  padding: 10px;
+  border-radius: 8px;
+}
+
+.divider {
+  text-align: center;
+  color: gray;
+}
+
+.toggle {
+  text-align: center;
   cursor: pointer;
-  margin-top: 6px;
+  color: #4f46e5;
 }
 
-.submitBtn:hover {
-  background: #2f2fa0;
-}
-
-.submitBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* ===== SWITCH TEXT ===== */
-.switch {
-  margin-top: 14px;
-  font-size: 14px;
-  color: #3c3bb3;
-  cursor: pointer;
-}
-
-.switch:hover {
-  text-decoration: underline;
+.closeBtn {
+  background: #ef4444;
+  color: white;
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
 }

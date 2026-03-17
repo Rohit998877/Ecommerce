@@ -23,26 +23,23 @@ const CartPage = ({
         <>
           {cart.map((item) => (
             <div
-              key={`${item.id}-${item.size}`}   // 🔥 stable key
+              key={item.id + item.size}
               className="cartItem"
             >
               <img
-                src={item.image || "https://via.placeholder.com/120"}
-                alt={item.title}
+                src={item.image}
+                alt={item.title || item.name}
               />
 
               <div className="cartInfo">
-                <h4>{item.title}</h4>
+                <h4>{item.title || item.name}</h4>
                 <p>Size: {item.size}</p>
                 <p>₹{item.price}</p>
 
-                {/* ✅ QUANTITY CONTROLS */}
                 <div className="qtyBox">
                   <button
                     onClick={() =>
-                      item.qty > 1
-                        ? decreaseQty(item.id, item.size)
-                        : null
+                      decreaseQty(item.id, item.size)
                     }
                   >
                     −
@@ -59,7 +56,6 @@ const CartPage = ({
                   </button>
                 </div>
 
-                {/* ✅ REMOVE BUTTON */}
                 <button
                   className="removeBtn"
                   onClick={() =>
@@ -72,9 +68,9 @@ const CartPage = ({
             </div>
           ))}
 
-          {/* TOTAL + CHECKOUT */}
           <div className="checkoutBox">
             <h3>Total: ₹{total}</h3>
+
             <button
               className="checkoutBtn"
               onClick={goCheckout}

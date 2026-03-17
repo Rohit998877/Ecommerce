@@ -5,7 +5,7 @@ import styles from "./Hero.module.css";
 const Hero = ({ onSearch }) => {
   const [query, setQuery] = useState("");
 
-  const handleSearch = () => {
+  const handleSubmit = () => {
     if (onSearch) {
       onSearch(query);
     }
@@ -14,7 +14,6 @@ const Hero = ({ onSearch }) => {
   return (
     <div className={styles.hero}>
       <h1>Discover Your Style</h1>
-      <p>Find the best fashion products</p>
 
       <div className={styles.searchBox}>
         <input
@@ -23,10 +22,13 @@ const Hero = ({ onSearch }) => {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) =>
-            e.key === "Enter" && handleSearch()
+            e.key === "Enter" && handleSubmit()
           }
         />
-        <button onClick={handleSearch}>Search</button>
+
+        <button onClick={handleSubmit}>
+          Search
+        </button>
       </div>
     </div>
   );
